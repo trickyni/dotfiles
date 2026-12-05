@@ -28,8 +28,8 @@ local options = require("mp.options")
 local o = {
   trace_subs = true,
 
-  learn = "jpn",
-  know = "jpn+eng eng",
+  learn = "jpn jp ja",
+  know = "jpn+eng eng en",
 
   browser = "x-www-browser",
   url1 = "https://jisho.org/search/%s",
@@ -64,22 +64,22 @@ function do_toggle_lang()
   load_data()
 
   if is_learn_lang then
-    set_slang('know')
+    set_slang("know")
     is_learn_lang = false
   else
-    set_slang('learn')
+    set_slang("learn")
     is_learn_lang = true
   end
 end
 
 function do_cycle_known()
   load_data()
-  cycle_lang_type('know')
-  set_slang('know')
+  cycle_lang_type("know")
+  set_slang("know")
 end
 
 function do_seek_current_sub()
-  mp.commandv('sub-seek', '0')
+  mp.commandv("sub-seek", "0")
 end
 
 function do_ab_loop_sub()
@@ -87,7 +87,9 @@ function do_ab_loop_sub()
     clear_ab_loop()
     mp.osd_message("Clear AB loop", 0.5)
   else
-    if get_sub() == nil then return; end
+    if get_sub() == nil then
+      return
+    end
     set_ab_loop()
     mp.osd_message("AB-Loop subtitle", 0.5)
   end
@@ -97,21 +99,25 @@ function toggle_auto_ab_loop()
   if auto_ab_loop_sub then
     auto_ab_loop_sub = false
     clear_ab_loop()
-    mp.osd_message('Disable auto AB loop')
+    mp.osd_message("Disable auto AB loop")
   else
     auto_ab_loop_sub = true
     set_ab_loop()
-    mp.osd_message('Enable auto AB loop')
+    mp.osd_message("Enable auto AB loop")
   end
 end
 
 function do_open_in_url(tag)
-  if o[tag] == "" then return; end
+  if o[tag] == "" then
+    return
+  end
 
   local sub = get_sub()
-  if sub == nil then return; end
+  if sub == nil then
+    return
+  end
 
-  local url = string.format(o[tag], sub['text'])
+  local url = string.format(o[tag], sub["text"])
   -- print("Open URL: " .. url)
   mp.set_property("pause", "yes")
   mp.commandv("run", o["browser"], url)
@@ -119,23 +125,29 @@ end
 
 function do_store(tag)
   local sub = get_sub()
-  if sub == nil then return; end
-  sub['source'] = mp.get_property('path')
+  if sub == nil then
+    return
+  end
+  sub["source"] = mp.get_property("path")
 
-  local dir = o['store_dir']
-  if dir == "" or dir == nil then return; end
+  local dir = o["store_dir"]
+  if dir == "" or dir == nil then
+    return
+  end
 
   mp.commandv("run", "mkdir", "-p", dir)
 
   local filename = string.format("%s/%s-sub", dir, os.date("!%Y%m%dT%H%M%S"))
-  save_sub(filename .. '.txt', sub)
-  save_json(filename .. '.json', sub)
-  save_audio(filename .. '.mp3', sub)
+  save_sub(filename .. ".txt", sub)
+  save_json(filename .. ".json", sub)
+  save_audio(filename .. ".mp3", sub)
 end
 
 function do_script(tag)
   local sub = get_sub()
-  if sub == nil then return; end
+  if sub == nil then
+    return
+  end
 
   call_ext_script(sub)
 end
@@ -148,9 +160,15 @@ mp.add_key_binding(o["key_seek_cur_sub"], "ll-seek-cur-sub", do_seek_current_sub
 mp.add_key_binding(o["key_ab_loop_sub"], "ll-ab-loop-sub", do_ab_loop_sub)
 mp.add_key_binding(o["key_auto_ab_loop"], "ll-toggle-auto-ab-loop", toggle_auto_ab_loop)
 
-mp.add_key_binding(o["key_open_url1"], "ll-open-in-url1", function() do_open_in_url('url1'); end)
-mp.add_key_binding(o["key_open_url2"], "ll-open-in-url2", function() do_open_in_url('url2'); end)
-mp.add_key_binding(o["key_open_url3"], "ll-open-in-url3", function() do_open_in_url('url3'); end)
+mp.add_key_binding(o["key_open_url1"], "ll-open-in-url1", function()
+  do_open_in_url("url1")
+end)
+mp.add_key_binding(o["key_open_url2"], "ll-open-in-url2", function()
+  do_open_in_url("url2")
+end)
+mp.add_key_binding(o["key_open_url3"], "ll-open-in-url3", function()
+  do_open_in_url("url3")
+end)
 
 mp.add_key_binding(o["key_store"], "ll-store", do_store)
 mp.add_key_binding(o["key_script"], "ll-script", do_script)
@@ -160,7 +178,9 @@ mp.add_key_binding(o["key_script"], "ll-script", do_script)
 --
 local cur_subs = {}
 function on_new_sub(name, val)
-  if val == nil then return; end
+  if val == nil then
+    return
+  end
   if val == "" then
     cur_subs = {}
     return
@@ -186,18 +206,20 @@ mp.observe_property("sub-text", "string", on_new_sub)
 -- Helpers
 --
 function load_data()
-  if data ~= nil then return; end
+  if data ~= nil then
+    return
+  end
 
   data = {}
-  data['by_lang'] = {}
-  for i,track in ipairs(mp.get_property_native("track-list")) do
-    if track['type'] == "sub" then
-      lang = track['lang'] or string.format('id-%d', track['id'])
-      data['by_lang'][lang] = track
+  data["by_lang"] = {}
+  for i, track in ipairs(mp.get_property_native("track-list")) do
+    if track["type"] == "sub" then
+      lang = track["lang"] or string.format("id-%d", track["id"])
+      data["by_lang"][lang] = track
     end
   end
 
-  for i,tag in ipairs({'learn', 'know'}) do
+  for i, tag in ipairs({ "learn", "know" }) do
     prepare_lang_tag(tag)
   end
 end
@@ -211,76 +233,84 @@ function prepare_lang_tag(tag)
   }
 
   for lang in string.gmatch(o[tag], "%S+") do
-    if data['by_lang'][lang] then
-      table.insert(res['list'], lang)
-      res['len'] = res['len'] + 1
+    if data["by_lang"][lang] then
+      table.insert(res["list"], lang)
+      res["len"] = res["len"] + 1
     end
   end
-  res['cur'] = res['list'][1]
+  res["cur"] = res["list"][1]
   data[tag] = res
 end
 
 function clear_ab_loop()
-    mp.set_property("ab-loop-a", "no")
-    mp.set_property("ab-loop-b", "no")
+  mp.set_property("ab-loop-a", "no")
+  mp.set_property("ab-loop-b", "no")
 end
 
 function set_ab_loop()
-  if mp.get_property("ab-loop-a") ~= "no" then return ; end
+  if mp.get_property("ab-loop-a") ~= "no" then
+    return
+  end
 
   local a = mp.get_property("sub-start")
   local b = mp.get_property("sub-end")
   local delay = mp.get_property_native("sub-delay")
-  if a == nil or b == nil then return; end
+  if a == nil or b == nil then
+    return
+  end
 
-  mp.set_property("ab-loop-a", a+delay)
-  mp.set_property("ab-loop-b", b+delay)
+  mp.set_property("ab-loop-a", a + delay)
+  mp.set_property("ab-loop-b", b + delay)
 end
 
 function set_slang(tag)
-  local lang = data[tag]['cur']
+  local lang = data[tag]["cur"]
 
   if lang ~= nil then
-    mp.set_property('sub', tonumber(data['by_lang'][lang]['id']))
+    mp.set_property("sub", tonumber(data["by_lang"][lang]["id"]))
   else
-    mp.osd_message('Cant find sub with lang: ' .. o[tag])
+    mp.osd_message("Cant find sub with lang: " .. o[tag])
   end
 end
 
 function cycle_lang_type(tag)
-  local idx = data[tag]['idx']
+  local idx = data[tag]["idx"]
   idx = idx + 1
-  if idx > data[tag]['len'] then
+  if idx > data[tag]["len"] then
     idx = 1
   end
-  data[tag]['cur'] = data[tag]['list'][idx]
-  data[tag]['idx'] = idx
+  data[tag]["cur"] = data[tag]["list"][idx]
+  data[tag]["idx"] = idx
 end
 
 function get_sub()
   local res = {}
-  res['text'] = mp.get_property("sub-text")
-  if res['text'] == "" or res['text'] == nil then return nil; end
+  res["text"] = mp.get_property("sub-text")
+  if res["text"] == "" or res["text"] == nil then
+    return nil
+  end
 
-  res['start'] = mp.get_property("sub-start")
-  res['end'] = mp.get_property("sub-end")
+  res["start"] = mp.get_property("sub-start")
+  res["end"] = mp.get_property("sub-end")
   return res
 end
 
 function make_store_dir()
-  mp.commandv("run", "mkdir", "-p", os['store_dir'])
+  mp.commandv("run", "mkdir", "-p", os["store_dir"])
 end
 
 function call_ext_script(sub)
-  if o['script'] == "" then return ; end
+  if o["script"] == "" then
+    return
+  end
   local filename = mp.get_property("filename")
 
-  mp.commandv("run", o["script"], sub['text'], filename, sub['start'], sub['end'])
+  mp.commandv("run", o["script"], sub["text"], filename, sub["start"], sub["end"])
 end
 
 function save_sub(filename, sub)
   local fp = io.open(filename, "w")
-  fp:write(sub['text'])
+  fp:write(sub["text"])
   fp:close()
   print("saved text to " .. filename)
 end
@@ -299,7 +329,7 @@ function save_json(filename, sub)
 end
 
 function save_audio(filename, sub)
-  local duration = sub['end'] - sub['start'] + 0.1
+  local duration = sub["end"] - sub["start"] + 0.1
 
   local ffmpeg = get_ffmpeg()
   if ffmpeg == nil then
@@ -314,13 +344,31 @@ function save_audio(filename, sub)
   local ffmpeg_audio_track = string.format("0:a:%d", tonumber(audio_track_id) - 1)
 
   -- Run the ffmpeg command with the correct audio track
-  mp.commandv("run", ffmpeg, "-y",
-              "-loglevel", "error",
-              "-i", sub['source'],
-              "-map", ffmpeg_audio_track,  -- Use the currently selected audio track
-              "-ss", sub['start'], "-t", duration,
-              "-vn", "-ar", "44100", "-ac", "2",
-              "-ab", "192k", "-f", "mp3", filename)
+  mp.commandv(
+    "run",
+    ffmpeg,
+    "-y",
+    "-loglevel",
+    "error",
+    "-i",
+    sub["source"],
+    "-map",
+    ffmpeg_audio_track, -- Use the currently selected audio track
+    "-ss",
+    sub["start"],
+    "-t",
+    duration,
+    "-vn",
+    "-ar",
+    "44100",
+    "-ac",
+    "2",
+    "-ab",
+    "192k",
+    "-f",
+    "mp3",
+    filename
+  )
   print("saved audio to " .. filename)
 end
 
