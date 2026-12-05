@@ -205,10 +205,9 @@ alias wiki='wiki-tui'
 # alias plate='fd "\[ACTIVE\]" --format {/} -C ~/Documents'
 alias plate='fd "\[ACTIVE\]" -C ~/Documents'
 alias hachisync='ssh -L 8385:localhost:8384 hachiko'
-
+alias tyo="date -d 'TZ=\"Asia/Tokyo\" now' +%H:%M"
+alias hachiwake='sudo ethtool -s enp12s0 wol g'
 # toki pona
 export XMODIFIERS=@im=fcitx
-
-
 
 XMODIFIERS=@im=fcitx
